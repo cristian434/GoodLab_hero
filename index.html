@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Good.Lab Hero</title>
+<!--
+  GOOD.LAB HOME HERO — one responsive banner (desktop + mobile)
+  =======================================================
+  Recreates the getgoodlab.com home hero as a single self-contained
+  section: copy, buttons and proof strip from the live site + the version 3
+  card grid (Hero3_Grid), with the same interactions.
+
+  DESKTOP (≥ 900px): copy column left, grid right (bleeds a little off the
+  right edge, like the live site).
+    · Rolling eyebrow: the live site's glitch type-in / erase between the
+      three "… DONE FOR YOU." lines.
+    · Grid: hover grows a card to the biggest slot and opens its tag;
+      after 3s without hover, cards flip horizontally to new ones and one
+      tag opens; mouse movement tilts the grid with depth parallax.
+  MOBILE (< 900px): stacked and centered like the live mobile block (no
+  rolling eyebrow, one button), then the phone grid layout below.
+    · Tap the grid = flip to new cards; horizontal swipe = move the
+      active card one by one; vertical swipe scrolls the page.
+  The grid layout switches automatically at 900px (no reload needed).
+
+  Assets: "Images Square/…" and "Video/…" next to this file.
+  Proof: 100% / 90% / 100+ — Good.Lab approved proof (Brand Style Guide v1.1).
+-->
+<script>document.documentElement.classList.add('gl-js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; padding: 0; }
+  @property --hs { syntax: '<number>'; inherits: true; initial-value: 1; }
+
+  .gl-hero, .gl-hero * { box-sizing: border-box; }
+  .gl-hero {
+    /* Good.Lab Design System v1.0 — semantic tokens used here */
+    --color-bg-page:#FBFCFF;
+    --color-text-primary:#0E0F11; --color-text-secondary:#5F6873; --color-text-heading:#0E1F35;
+    --color-text-accent:#163E82;  --color-text-inverse:#FFFFFF;
+    --color-border-default:#E2E5E8;
+    --color-action-primary:#003581; --color-action-hover:#2A5CA8; --color-action-pressed:#163E82;
+    --color-action-secondary:#EEF5FC;
+    --color-accent-dot:#2DC9A0;
+    --color-status-positive:#147259; --color-status-platform:#5A1A9C;
+    --focus-ring:0 0 0 2px #FFFFFF, 0 0 0 4px #003581;
+    --radius-button:8px;
+    --f-sans:'Figtree', Inter, system-ui, sans-serif;
+    --f-mono:'DM Mono', ui-monospace, monospace;
+    /* grid */
+    --team:#bbc9e0;          /* plate color of every team-member card */
+    --navy:#0b1f3a; --ink:#0b1f3a; --ink-muted:#0b1f3a;
+    --copy-w: min(600px, 42vw);
+    --hero-h: clamp(560px, 100dvh, 700px);   /* banner height: fills the screen, never taller than 700px */
+
+    position: relative;
+    overflow: hidden;
+    background: var(--color-bg-page);
+    color: var(--color-text-primary);
+    font-family: var(--f-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  .gl-hero__inner {
+    position: relative;
+    max-width: 1440px;
+    height: var(--hero-h);
+    margin: 0 auto;
+    padding: 0 80px;
+    display: flex;
+    align-items: center;
+  }
+
+  /* ---------- Copy column ---------- */
+  .gl-hero__copy { position: relative; z-index: 5; width: var(--copy-w); }
+
+  .gl-rtag {
+    display: flex; align-items: center; gap: 11px;
+    margin-bottom: 28px;
+    color: var(--color-text-primary);
+    font: 500 11px/14px var(--f-mono);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .gl-rtag__sq { width: 6px; height: 6px; flex: none; background: var(--color-accent-dot); }
+
+  .gl-hero__title {
+    margin: 0;
+    color: var(--color-text-heading);
+    font: 700 clamp(48px, 4.72vw, 68px)/1.1 var(--f-sans);
+    letter-spacing: -.005em;
+  }
+  .gl-hero__title span { display: block; }
+  .gl-hero__title sup { font-size: .3em; font-weight: 700; vertical-align: top; position: relative; top: .5em; margin-left: .06em; }
+
+  .gl-hero__lead {
+    margin: 24px 0 0;
+    max-width: 470px;
+    color: var(--color-text-secondary);
+    font: 400 20px/30px var(--f-sans);
+  }
+
+  .gl-hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+  .gl-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    min-height: 45px; padding: 12px 18px;
+    border-radius: var(--radius-button);
+    font: 500 16px/21px var(--f-sans);
+    text-decoration: none; white-space: nowrap;
+    transition: background-color .15s ease-out, color .15s ease-out, transform .15s ease-out;
+  }
+  .gl-btn svg { width: 20px; height: 20px; flex: none; }
+  .gl-btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+  .gl-btn:active { transform: scale(.98); }
+  .gl-btn--primary { background: var(--color-action-primary); color: var(--color-text-inverse); }
+  .gl-btn--primary:hover { background: var(--color-action-hover); }
+  .gl-btn--primary:active { background: var(--color-action-pressed); }
+  .gl-btn--secondary { background: var(--color-action-secondary); color: var(--color-text-primary); }
+  .gl-btn--secondary:hover { background: var(--color-action-hover); color: var(--color-text-inverse); }
+  .gl-btn--secondary:active { background: var(--color-action-pressed); color: var(--color-text-inverse); }
+
+  .gl-proof { display: grid; grid-template-columns: repeat(3, 1fr); max-width: 480px; margin: 48px 0 0; padding: 0; list-style: none; }
+  .gl-proof li { display: flex; flex-direction: column; gap: 12px; }
+  .gl-proof li + li { padding-left: 24px; }
+  .gl-proof li:nth-child(2) { padding-right: 24px; border-left: 1px solid var(--color-border-default); border-right: 1px solid var(--color-border-default); }
+  .gl-proof__num { font: 500 28px/32px var(--f-mono); letter-spacing: -.01em; }
+  .gl-proof__label { color: var(--color-text-secondary); font: 500 10px/14px var(--f-mono); letter-spacing: .12em; text-transform: uppercase; }
+  .gl-proof li:nth-child(1) .gl-proof__num { color: var(--color-text-accent); }
+  .gl-proof li:nth-child(2) .gl-proof__num { color: var(--color-status-positive); }
+  .gl-proof li:nth-child(3) .gl-proof__num { color: var(--color-status-platform); }
+
+  /* Rolling eyebrow — the live site's glitch type-in (same classes/behavior) */
+  html.gl-js [data-gl-rtag] { opacity: 0; }
+  [data-gl-rtag] { will-change: opacity, filter, transform; --gl-ink: #0E0F11; }
+  [data-gl-rtag] .gl-ch { display: inline-block; position: relative; white-space: pre; }
+  [data-gl-rtag] .gl-hid { visibility: hidden; }
+  [data-gl-rtag] .gl-nz { color: transparent; }
+  [data-gl-rtag] .gl-nz::before { content: ""; position: absolute; left: 0; right: var(--gl-ls, 0px); top: .12em; bottom: .12em; background: var(--gl-ink); }
+  [data-gl-rtag] .gl-n1::before { background: repeating-conic-gradient(var(--gl-ink) 0 25%, transparent 0 50%) 0 0/2px 2px; opacity: .28; filter: blur(.35px); }
+  [data-gl-rtag] .gl-n2::before { background: repeating-conic-gradient(var(--gl-ink) 0 25%, transparent 0 50%) 0 0/2px 2px; opacity: .7; }
+  [data-gl-rtag] .gl-n3::before { opacity: .82; }
+  [data-gl-rtag] .gl-n4::before { top: 52%; opacity: .8; }
+  [data-gl-rtag] .gl-n5::before { top: .12em; bottom: 56%; left: 42%; opacity: .8; }
+  [data-gl-rtag] .gl-n6::before { top: 34%; bottom: 30%; left: 18%; right: calc(var(--gl-ls, 0px) + 18%); opacity: .5; }
+  [data-gl-rtag] .gl-n7::before { background: none; border: 1px solid var(--gl-ink); border-radius: 2px; top: 28%; bottom: 16%; left: 6%; right: calc(var(--gl-ls, 0px) + 6%); opacity: .6; }
+  [data-gl-rtag] .gl-n8::before { border-radius: 3px; top: 26%; bottom: 16%; opacity: .55; }
+  [data-gl-rtag] .gl-n9::before { background: repeating-conic-gradient(var(--gl-ink) 0 25%, transparent 0 50%) 0 0/2px 2px; top: -.06em; bottom: -.06em; opacity: .5; filter: blur(.25px); }
+  .gl-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); border: 0; white-space: nowrap; }
+
+  /* ---------- Grid area (version 3 grid) ---------- */
+  .gl-hero__grid {
+    position: absolute;
+    top: 0; bottom: 0; right: 0;
+    left: calc(80px + var(--copy-w) + 24px);
+    overflow: hidden;
+    touch-action: pan-y;   /* horizontal swipes are handled by the grid, vertical ones scroll the page */
+  }
+  .stage {
+    position: absolute;
+    left: 0; top: 50%;
+    translate: 0 -50%;
+    /* grows to the height available but may bleed ~40px off the right edge, like the live site */
+    width: min(calc(100% + 40px), calc((var(--hero-h) - 48px) * var(--fw) / var(--fh)), 980px);
+    aspect-ratio: 1506 / 1398;
+    --fw: 1506; --fh: 1398; --big: 440; --min: 280; --k: .6;
+  }
+  .slot {
+    position: absolute;
+    left:  calc(var(--x) / var(--fw) * 100%);
+    top:   calc(var(--y) / var(--fh) * 100%);
+    width: calc(var(--s) / var(--fw) * 100%);
+    aspect-ratio: 1 / 1;
+    z-index: 1;
+    --grow: calc(var(--big) / var(--s));                          /* hovered card grows to the biggest slot */
+    --near: calc((var(--s) - var(--min)) / (var(--big) - var(--min))); /* 0 = smallest (far) … 1 = biggest (near) */
+    --ox: 0.5; --oy: 0.5;                                          /* grow origin — edge slots grow inward (JS) */
+    transition: --hs .55s cubic-bezier(.2,.8,.2,1);
+  }
+  .slot:has(.card:not(.is-leaving):hover), .slot.has-active { z-index: 60; --hs: var(--grow); }
+
+  /* Pastel step clusters */
+  .decor { position: absolute; pointer-events: none; z-index: 0; aspect-ratio: 110 / 165; animation: float 6s ease-in-out infinite; }
+  .decor i { position: absolute; display: block; width: 50%; height: 33.3%; clip-path: polygon(0 0, 81.25% 0, 100% 15.6%, 100% 100%, 0 100%); }
+  .decor i:nth-child(1) { left: 49.1%; top: 0;     background: #e3daed; }
+  .decor i:nth-child(2) { left: 0;     top: 33.3%; background: #f9e9de; }
+  .decor i:nth-child(3) { left: 49.1%; top: 66.7%; background: #e1f4ef; }
+  @keyframes float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+
+  /* Card */
+  .card {
+    position: absolute; inset: 0;
+    -webkit-tap-highlight-color: transparent;
+    /* Depth: smaller cards sit "further back" — softer, shorter shadow */
+    filter: drop-shadow(0 calc(4px + 16px * var(--near)) calc(10px + 26px * var(--near)) rgba(11, 31, 58, calc(0.07 + 0.15 * var(--near))));
+  }
+  .card.is-leaving { pointer-events: none; z-index: 0; }
+  .media {
+    position: absolute; inset: 0;
+    overflow: hidden;
+    clip-path: polygon(0 0, 81.25% 0, 100% 15.6%, 100% 100%, 0 100%);
+    transform-origin: calc(var(--ox) * 100%) calc(var(--oy) * 100%);
+    transform: scale(var(--hs));
+  }
+  .media img, .media video {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; display: block;
+    -webkit-user-drag: none; user-select: none;
+  }
+  .media img { transform-origin: 50% 50%; transition: opacity .3s ease, transform .6s cubic-bezier(.2,.8,.2,1); }
+  .media video { opacity: 0; transition: opacity .3s ease; background: var(--navy); }
+  .card[data-type="person"] .media { background: var(--team); }
+  .card[data-type="person"] .media img { object-fit: contain; object-position: 50% 100%; transform-origin: 50% 100%; }
+  .card:hover .media:not(:has(video.video-ready)) img,
+  .card.is-active .media:not(:has(video.video-ready)) img { transform: scale(1.06); }
+  .card:hover .media video.video-ready,
+  .card.is-active .media video.video-ready { opacity: 1; }
+  .card:hover .media:has(video.video-ready) img,
+  .card.is-active .media:has(video.video-ready) img { opacity: 0; }
+
+  /* Rotation: horizontal flips (JS picks left or right) */
+  .card.is-leaving  { animation: flipOut .42s cubic-bezier(.55,0,.9,.45) both; animation-delay: var(--d, 0ms); }
+  .card.is-entering { animation: flipIn .55s cubic-bezier(.15,.6,.35,1) both; animation-delay: var(--d, 0ms); }
+  @keyframes flipOut {
+    from { transform: perspective(900px) rotate3d(var(--fx, 0), var(--fy, 1), 0, 0deg); }
+    to   { transform: perspective(900px) rotate3d(var(--fx, 0), var(--fy, 1), 0, 90deg); }
+  }
+  @keyframes flipIn {
+    from { transform: perspective(900px) rotate3d(var(--fx, 0), var(--fy, 1), 0, -90deg); }
+    to   { transform: perspective(900px) rotate3d(var(--fx, 0), var(--fy, 1), 0, 0deg); }
+  }
+
+  /* Tag (hover card) — hangs from the grown image's bottom-left corner;
+     slots low in the grid (ru / lu) hang it from the top-left corner. */
+  .tag {
+    position: absolute;
+    display: flex; flex-direction: column; align-items: flex-start;
+    width: max-content;
+    padding: 29px 30px 30px;
+    border-radius: 22px;
+    background: #fff;
+    box-shadow: 0 20px 50px rgba(11, 31, 58, 0.14), 0 2px 8px rgba(11, 31, 58, 0.06);
+    color: var(--ink);
+    z-index: 61;
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+    pointer-events: none;
+    transition: opacity .35s ease, transform .35s cubic-bezier(.2,.8,.2,1);
+    font-family: var(--f-mono);
+    font-size: 14.5px;
+    line-height: 1.5;
+    scale: var(--k);
+  }
+  .tag--co { min-width: 300px; }
+  .card:hover .tag, .card.is-active .tag { opacity: 1; transform: none; pointer-events: auto; }
+  .slot[data-tag="r"]  .tag,
+  .slot[data-tag="l"]  .tag,
+  .slot[data-tag="bl"] .tag { left: calc((var(--ox) * (1 - var(--hs)) + -0.13 * var(--hs)) * 100%); top: calc((var(--oy) * (1 - var(--hs)) + .83 * var(--hs)) * 100%); transform-origin: top left; }
+  .slot[data-tag="ru"] .tag,
+  .slot[data-tag="lu"] .tag { left: calc((var(--ox) * (1 - var(--hs)) + -0.13 * var(--hs)) * 100%); bottom: calc(((1 - var(--oy)) * (1 - var(--hs)) + .83 * var(--hs)) * 100%); transform-origin: bottom left; }
+  .tag .tag-title { font-size: 16.5px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; }
+  .tag .tag-sub { margin-top: 4px; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-muted); }
+  .tag .tag-sub2 {
+    font-size: 14.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-muted);
+    align-self: stretch; width: 0; min-width: 100%;
+    white-space: normal; overflow-wrap: break-word;
+  }
+  .tag .pills { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 16px; max-width: 300px; }
+  .tag .pill {
+    display: inline-block; font-weight: 500; font-size: 9.5px; line-height: 1;
+    padding: 6px 16px; letter-spacing: 0.2em; text-transform: uppercase;
+    border-radius: 999px; white-space: nowrap;
+  }
+  .tag .label { font-size: 10px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-muted); }
+  .tag .logos_top { display: flex; align-items: center; gap: 24px; margin-bottom: 20px; }
+  .tag .logos_bottom { display: flex; align-items: center; gap: 22px; margin-top: 18px; }
+  .tag .logo-img { display: flex; height: 22px; width: auto; max-width: 150px; object-fit: contain; }
+  .tag .logo-brand { height: 30px; max-width: 200px; }
+  .logo_black { filter: invert(1); }
+  .logo_dark  { filter: brightness(0); opacity: .72; }
+
+  .pool { display: none; }
+
+  /* ---------- Mobile / tablet: stacked, centered (live site's mobile block) ---------- */
+  @media (max-width: 899px) {
+    .gl-hero { --copy-w: 100%; }
+    /* Same 700px cap as desktop: copy on top, the grid fills whatever height is left */
+    .gl-hero__inner { height: var(--hero-h); flex-direction: column; align-items: stretch; padding: 32px 20px 16px; }
+    .gl-hero__copy { flex: none; width: 100%; max-width: 560px; margin: 0 auto; text-align: center; }
+    .gl-rtag { display: none; }   /* live mobile hero has no rolling eyebrow */
+    .gl-hero__title { font-size: clamp(36px, 10vw, 48px); }
+    .gl-hero__lead { margin: 12px auto 0; font-size: 15px; line-height: 22px; max-width: 400px; }
+    .gl-hero__actions { justify-content: center; margin-top: 20px; }
+    .gl-btn--secondary { display: none; } /* live mobile hero shows one button */
+    .gl-proof { margin: 24px auto 0; text-align: left; }
+    .gl-proof li { gap: 8px; }
+    .gl-proof li + li { padding-left: 14px; }
+    .gl-proof li:nth-child(2) { padding-right: 14px; }
+    .gl-proof__num { font-size: 24px; line-height: 28px; }
+    .gl-hero__grid { position: relative; left: auto; top: auto; bottom: auto; right: auto; flex: 1 1 auto; min-height: 0; margin-top: 16px; overflow: hidden; }
+    .stage { position: relative; top: auto; left: auto; translate: none; height: 100%; width: auto; max-width: 100%; margin: 0 auto; aspect-ratio: 750 / 860; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .media img, .tag, .decor, .gl-btn { transition: none !important; animation: none !important; }
+    .card.is-entering, .card.is-leaving { animation-duration: 1ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<section class="gl-hero" id="glHero" aria-label="Sustainability Delivered">
+  <div class="gl-hero__inner">
+
+    <div class="gl-hero__copy">
+      <div class="gl-rtag" data-gl-rtag data-phrases="ECOVADIS CERTIFICATION. DONE FOR YOU.|CARBON DISCLOSURE. DONE FOR YOU.|CA-SB COMPLIANCE. FILED FOR YOU.">
+        <div class="gl-rtag__sq"></div>
+        <div data-gl-rtag-text>ECOVADIS CERTIFICATION. DONE FOR YOU.</div>
+      </div>
+
+      <h1 class="gl-hero__title"><span>Sustainability</span>Delivered.<sup>™</sup></h1>
+      <p class="gl-hero__lead">The experts, platform, and AI-agents to take on all your sustainability requirements without the extra headcount.</p>
+
+      <div class="gl-hero__actions">
+        <a class="gl-btn gl-btn--primary" href="">Talk to an expert
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M8 5l5 5-5 5" stroke="currentColor" stroke-width="1.67" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="gl-btn gl-btn--secondary" href="">See how it works
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M8 5l5 5-5 5" stroke="currentColor" stroke-width="1.67" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </div>
+
+      <ul class="gl-proof">
+        <li><span class="gl-proof__num">100%</span><span class="gl-proof__label">GHG verification<br>success rate</span></li>
+        <li><span class="gl-proof__num">90%</span><span class="gl-proof__label">Year-over-year retention</span></li>
+        <li><span class="gl-proof__num">100+</span><span class="gl-proof__label">Companies trust Good.Lab</span></li>
+      </ul>
+    </div>
+
+    <div class="gl-hero__grid" id="glGrid">
+      <div class="stage" id="glStage"></div>
+    </div>
+  </div>
+
+  <!-- Card pool — JS moves cards into the grid's slots; cards not on screen wait here -->
+  <div class="pool" id="pool">
+
+    <!-- Franklin Energy -->
+    <div class="card" data-id="franklin" data-type="company">
+      <div class="media">
+        <img src="Images Square/Thumbnail-card7.png" alt="" decoding="async">
+        <video class="hover-media" preload="none" data-src="Video/07_office energy.mp4" muted loop playsinline></video>
+      </div>
+      <div class="tag tag--co">
+        <div class="logos_top"><img class="logo-img logo-brand" src="Images Square/Logos Color/franklinenergy-logo.svg" alt="Franklin Energy" decoding="async"></div>
+        <div class="tag-sub2">IMPACT: ESG STRATEGY &amp; SCOPE 1&amp;2 FOOTPRINT</div>
+        <div class="logos_bottom"><img class="logo-img" src="Images Square/Logos Color/GHG Protocol.png" style="height: 30px;" alt="Greenhouse Gas Protocol" decoding="async"></div>
+      </div>
+    </div>
+
+    <!-- Liam Bossi -->
+    <div class="card" data-id="liam" data-type="person">
+      <div class="media">
+        <img src="Images Square/Cutouts/Liam.png" alt="" fetchpriority="high" decoding="async">
+        <video class="hover-media" preload="none" data-src="" muted loop playsinline></video>
+      </div>
+      <div class="tag">
+        <div class="tag-title">LIAM BOSSI</div>
+        <div class="tag-sub">FRACTIONAL CSO</div>
+        <div class="pills"><span class="pill" style="background:#7aa7ec;color:#0b1f3a">Strategy</span><span class="pill" style="background:#0b1f3a;color:#fff">Supplier Engagement</span><span class="pill" style="background:#5ecbb0;color:#0b1f3a">Ecovadis</span><span class="pill" style="background:#e4553d;color:#fff">GHG Inventory</span></div>
+        <div class="logos_bottom">
+          <div class="label">Formerly:</div>
+          <img class="logo-img logo_black" src="Images Square/Logos/Logo_Nike.svg" alt="Nike" decoding="async">
+          <img class="logo-img" src="Images Square/Logos/logo_MIT.svg" alt="MIT" decoding="async">
+          <img class="logo-img" src="Images Square/Logos/Logo_Arcadis.svg" alt="Arcadis" decoding="async">
+        </div>
+      </div>
+    </div>
+
+    <!-- SMX -->
+    <div class="card" data-id="SMX" data-type="company">
+      <div class="media">
+        <img src="Images Square/Thumbnail-card8.png" alt="" decoding="async">
+        <video class="hover-media" preload="none" data-src="Video/08_iStock-1387780749.mp4" muted loop playsinline></video>
+      </div>
+      <div class="tag tag--co">
+        <div class="logos_top"><img class="logo-img logo-brand" src="Images Square/Logos Color/SMX.svg" alt="SMX" decoding="async"></div>
+        <div class="tag-sub2">IMPACT: 100% COMPLIANCE WITH SCOPE 1 & 2</div>
+      </div>
+    </div>
+
+    <!-- Brittany Bechhold -->
+    <div class="card" data-id="brittany" data-type="person">
+      <div class="media">
+        <img src="Images Square/Cutouts/Brittany.png" alt="" decoding="async">
+        <video class="hover-media" preload="none" data-src="" muted loop playsinline></video>
+      </div>
+      <div class="tag">
+        <div class="tag-title">BRITTANY BECHHOLD</div>
+        <div class="tag-sub">SUPPLIER ENGAGEMENT EXPERT</div>
+        <div class="pills"><span class="pill" style="background:#5ecbb0;color:#0b1f3a">Ecovadis</span><span class="pill" style="background:#9e66d0;color:#fff">CDP</span><span class="pill" style="background:#2f78c4;color:#fff">GHG</span></div>
+        <div class="logos_bottom">
+          <div class="label">Formerly:</div>
+          <img class="logo-img logo_black" src="Images Square/Logos/Logo_Nike.svg" alt="Nike" decoding="async">
+          <img class="logo-img" src="Images Square/Logos/Logo_A.svg" alt="Avery Dennison" decoding="async">
+        </div>
+      </div>
+    </div>
+
+    <!-- Marten -->
+    <div class="card" data-id="marten" data-type="company">
+      <div class="media">
+        <img src="Images Square/Thumbnail-card5.png" alt="" decoding="async">
+        <video class="hover-media" preload="none" data-src="Video/05_iStock-2208158101.mp4" muted loop playsinline></video>
+      </div>
+      <div class="tag tag--co">
+        <div class="logos_top"><img class="logo-img logo-brand" src="Images Square/Logos Color/MARTEN.svg" alt="Marten" decoding="async"></div>
+        <div class="tag-sub2">IMPACT: +15 PTS SCORE</div>
+        <div class="logos_bottom"><img class="logo-img" src="Images Square/Logos Color/EcoVadis.png" style="height: 22px;" alt="EcoVadis" decoding="async"></div>
+      </div>
+    </div>
+
+    <!-- Ted Grozier -->
+    <div class="card" data-id="ted" data-type="person">
+      <div class="media">
+        <img src="Images Square/Cutouts/Ted.png" alt="" decoding="async">
+        <video class="hover-media" preload="none" data-src="" muted loop playsinline></video>
+      </div>
+      <div class="tag">
+        <div class="tag-title">TED GROZIER</div>
+        <div class="tag-sub">100+ GHG INVENTORIES COMPLETED</div>
+        <div class="pills"><span class="pill" style="background:#5a1a9c;color:#fff">Compliance</span><span class="pill" style="background:#147259;color:#fff">GHG Accounting</span></div>
+        <div class="logos_bottom">
+          <div class="label">Formerly:</div>
+          <img class="logo-img" src="Images Square/Logos/Logo_Ford.svg" alt="Ford" decoding="async">
+          <img class="logo-img" src="Images Square/Logos/Logo_GE.svg" alt="GE" decoding="async">
+          <img class="logo-img" src="Images Square/Logos/Logo_GM.svg" alt="GM" decoding="async">
+        </div>
+      </div>
+    </div>
+
+    <!-- RadNet -->
+    <div class="card" data-id="radnet" data-type="company">
+      <div class="media">
+        <img src="Images Square/Thumbnail-card1.png" alt="" decoding="async">
+        <video class="hover-media" preload="none" data-src="Video/01_iStock-1283035987.mp4" muted loop playsinline></video>
+      </div>
+      <div class="tag tag--co">
+        <div class="logos_top"><img class="logo-img logo-brand" src="Images Square/Logos Color/RADNET.png" alt="RadNet" decoding="async"></div>
+        <div class="tag-sub2">IMPACT: 100% COMPLIANCE</div>
+        <div class="logos_bottom"><img class="logo-img" src="Images Square/Logos Color/California SB253 SB261.png" style="height: 36px;" alt="California SB253 SB261" decoding="async"></div>
+      </div>
+    </div>
+
+    <!-- Brock -->
+    <div class="card" data-id="brock" data-type="company">
+      <div class="media">
+        <img src="Images Square/Thumbnail-card3.png" alt="" decoding="async">
+        <video class="hover-media" preload="none" data-src="Video/03_iStock-1478159584.mp4" muted loop playsinline></video>
+      </div>
+      <div class="tag tag--co">
+        <div class="logos_top"><img class="logo-img logo-brand" src="Images Square/Logos Color/Brock Color.svg" alt="Brock" decoding="async"></div>
+        <div class="tag-sub2">IMPACT: +23 PTS SCORE</div>
+        <div class="logos_bottom"><img class="logo-img" src="Images Square/Logos Color/EcoVadis.png" style="height: 22px;" alt="EcoVadis" decoding="async"></div>
+      </div>
+    </div>
+
+    <!-- tko evolution -->
+    <div class="card" data-id="tko" data-type="company">
+      <div class="media">
+        <img src="Images Square/Thumbnail-card9.png" alt="" decoding="async">
+        <video class="hover-media" preload="none" data-src="Video/09_Textile.mp4" muted loop playsinline></video>
+      </div>
+      <div class="tag tag--co">
+        <div class="logos_top"><img class="logo-img logo-brand" src="Images Square/Logos Color/TKO EVOLUTION.png" alt="tko evolution" decoding="async"></div>
+        <div class="tag-sub2">IMPACT: KEY CUSTOMER RETENTION VIA CDP DISCLOSURE</div>
+        <div class="logos_bottom"><img class="logo-img" src="Images Square/Logos Color/Walmart.png" style="height: 22px;" alt="Walmart" decoding="async"><img class="logo-img" src="Images Square/Logos Color/Costco.png" style="height: 22px;" alt="Costco" decoding="async"><img class="logo-img" src="Images Square/Logos Color/CDP.png" style="height: 20px;" alt="CDP" decoding="async"></div>
+      </div>
+    </div>
+
+    <!-- Maria Amaya -->
+    <div class="card" data-id="maria" data-type="person">
+      <div class="media">
+        <img src="Images Square/Cutouts/Maria.png" alt="" decoding="async">
+        <video class="hover-media" preload="none" data-src="" muted loop playsinline></video>
+      </div>
+      <div class="tag">
+        <div class="tag-title">MARIA AMAYA</div>
+        <div class="tag-sub">LCA AND CARBON ACCOUNTING SPECIALIST</div>
+        <div class="pills"><span class="pill" style="background:#dcebfa;color:#0b1f3a">Decarb Strategy</span><span class="pill" style="background:#54b38f;color:#fff">LCA</span></div>
+        <div class="logos_bottom">
+          <div class="label">Formerly:</div>
+          <img class="logo-img" src="Images Square/Logos/Logo Sphera.png" alt="Sphera" decoding="async">
+          <img class="logo-img" src="Images Square/Logos/Logo Jbe.png" alt="jbe" decoding="async">
+          <img class="logo-img" src="Images Square/Logos/Logo_P.svg" alt="P" decoding="async">
+        </div>
+      </div>
+    </div>
+
+    <!-- RDI-USA -->
+    <div class="card" data-id="rdi" data-type="company">
+      <div class="media">
+        <img src="Images Square/Thumbnail-card11.png" alt="" decoding="async">
+        <video class="hover-media" preload="none" data-src="Video/11_rdi coffee.mp4" muted loop playsinline></video>
+      </div>
+      <div class="tag tag--co">
+        <div class="logos_top"><img class="logo-img logo-brand" src="Images Square/Logos Color/RDI USA.png" alt="RDI-USA" decoding="async"></div>
+        <div class="tag-sub2">IMPACT: 36% SCORE INCREASE</div>
+        <div class="logos_bottom"><img class="logo-img" src="Images Square/Logos Color/EcoVadis.png" style="height: 22px;" alt="EcoVadis" decoding="async"><img class="logo-img" src="Images Square/Logos Color/GHG Protocol.png" style="height: 30px;" alt="Greenhouse Gas Protocol" decoding="async"></div>
+      </div>
+    </div>
+
+    <!-- Gary Gao -->
+    <div class="card" data-id="gary" data-type="person">
+      <div class="media">
+        <img src="Images Square/Cutouts/Gary.png" alt="" decoding="async">
+        <video class="hover-media" preload="none" data-src="" muted loop playsinline></video>
+      </div>
+      <div class="tag">
+        <div class="tag-title">GARY GAO</div>
+        <div class="tag-sub">+50 ECOVADIS PROJECTS SUBMITTED</div>
+        <div class="pills"><span class="pill" style="background:#147259;color:#fff">GHG Accounting</span><span class="pill" style="background:#9e66d0;color:#fff">CDP</span></div>
+        <div class="logos_bottom">
+          <div class="label">Formerly:</div>
+          <img class="logo-img" src="Images Square/Logos/toyota.svg" alt="Toyota" decoding="async">
+          <img class="logo-img" src="Images Square/Logos/engie_logo.svg" alt="Engie" decoding="async">
+          <img class="logo-img" src="Images Square/Logos/environmental_defense_fund_logo.svg" alt="Environmental Defense Fund" decoding="async">
+        </div>
+      </div>
+    </div>
+
+    <!-- Kaeser Compressors -->
+    <div class="card" data-id="kaeser" data-type="company">
+      <div class="media">
+        <img src="Images Square/Thumbnail-card13.png" alt="" decoding="async">
+        <video class="hover-media" preload="none" data-src="Video/13-iStock-2215166671.mp4" muted loop playsinline></video>
+      </div>
+      <div class="tag tag--co">
+        <div class="logos_top"><img class="logo-img logo-brand" src="Images Square/Logos Color/Kaeser Compressors Color2.svg" alt="Kaeser Compressors" decoding="async"></div>
+        <div class="tag-sub2">IMPACT: MULTI-YEAR SCOPE 1-3 GHG ACCOUNTING BASELINE</div>
+        <div class="logos_bottom"><img class="logo-img" src="Images Square/Logos Color/GHG Protocol.png" style="height: 30px;" alt="Greenhouse Gas Protocol" decoding="async"></div>
+      </div>
+    </div>
+
+    <!-- Wind Creek -->
+    <div class="card" data-id="windcreek" data-type="company">
+      <div class="media">
+        <img src="Images Square/Thumbnail-card14.png" alt="" decoding="async">
+        <video class="hover-media" preload="none" data-src="Video/14-iStock-1081679810.mp4" muted loop playsinline></video>
+      </div>
+      <div class="tag tag--co">
+        <div class="logos_top"><img class="logo-img logo-brand" src="Images Square/Logos Color/WIND CREEK.svg" alt="Wind Creek" decoding="async"></div>
+        <div class="tag-sub2">IMPACT: 100% OF FACILITIES ENGAGED IN ENERGY MANAGEMENT</div>
+      </div>
+    </div>
+
+    <!-- ServiceMaster -->
+    <div class="card" data-id="servicemaster" data-type="company">
+      <div class="media">
+        <img src="Images Square/Thumbnail-card15.png" alt="" decoding="async">
+        <video class="hover-media" preload="none" data-src="Video/15-iStock-1415473106.mp4" muted loop playsinline></video>
+      </div>
+      <div class="tag tag--co">
+        <div class="logos_top">
+          <img class="logo-img logo-brand" src="Images Square/Logos Color/servicemaster.png" alt="ServiceMaster" decoding="async">
+        </div>
+        <div class="tag-sub2">IMPACT: KEY CUSTOMER RETENTION</div>
+        <div class="logos_bottom">
+          <img class="logo-img" src="Images Square/Logos Color/EcoVadis.png" style="height: 22px;" alt="EcoVadis" decoding="async">
+          <img class="logo-img" src="Images Square/Logos Color/amazon.svg" style="height: 22px;" alt="Amazon" decoding="async">
+        </div>
+      </div>
+    </div>
+
+    <!-- Anomali -->
+    <div class="card" data-id="anomali" data-type="company">
+      <div class="media">
+        <img src="Images Square/Thumbnail-card16.png" alt="" decoding="async">
+        <video class="hover-media" preload="none" data-src="Video/16-iStock-2277398371.mp4" muted loop playsinline></video>
+      </div>
+      <div class="tag tag--co">
+        <div class="logos_top">
+          <img class="logo-img logo-brand" src="Images Square/Logos Color/anomali.png" alt="Anomali" decoding="async">
+        </div>
+        <div class="tag-sub2">IMPACT: SCIENCE-BASED TARGETS VALIDATED AND +10 POINTS ABOVE CUSTOMER REQUIREMENT</div>
+        <div class="logos_bottom">
+          <img class="logo-img" src="Images Square/Logos Color/EcoVadis.png" style="height: 22px;" alt="EcoVadis" decoding="async">
+          <img class="logo-img" src="Images Square/Logos Color/sbti.svg" style="height: 26px;" alt="Science Based Targets" decoding="async">
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+  /* ---------- Rolling eyebrow (from getgoodlab.com) ---------- */
+  (function(){
+    if (window.__glRtag) return; window.__glRtag = true;
+    var doc = document, R = Math.random;
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var NZ = ['gl-n1','gl-n1','gl-n2','gl-n2','gl-n3','gl-n3','gl-n4','gl-n5','gl-n6','gl-n7','gl-n7','gl-n8','gl-n9'];
+    var HOLD = 3400, GAP = 120, TICK = 36;
+    var noop = { finished: Promise.resolve(), cancel: function(){} };
+    function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+    function esc(c){ return c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : c; }
+    function pick(){ return NZ[Math.floor(R() * NZ.length)]; }
+    function anim(el, k, o){ if (!el || !el.animate) return noop; var a = el.animate(k, o); a.finished.catch(function(){}); return a; }
+
+    function setup(root){
+      var txt = root.querySelector('[data-gl-rtag-text]');
+      if (!txt) return;
+      if (reduce) doc.documentElement.classList.remove('gl-js');
+      var list = (root.getAttribute('data-phrases') || txt.textContent).split('|').map(function(s){ return s.trim(); }).filter(Boolean);
+      var cs = getComputedStyle(txt);
+      root.style.setProperty('--gl-ls', cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing);
+      root.style.setProperty('--gl-ink', cs.color);
+      var sr = doc.createElement('span'); sr.className = 'gl-sr'; sr.textContent = list.join(' ');
+      root.appendChild(sr); txt.setAttribute('aria-hidden', 'true');
+
+      var visible = true;
+      if ('IntersectionObserver' in window) new IntersectionObserver(function(e){ visible = e[0].isIntersecting; }).observe(root);
+      function ready(){ return new Promise(function(r){ (function c(){ if (visible && !doc.hidden) r(); else setTimeout(c, 250); })(); }); }
+
+      var rootA = noop, idx = 0;
+
+      function glitch(text, mode, stop){
+        return new Promise(function(done){
+          var n = text.length, H = 4, head = 3, t0 = performance.now(), last = -1e9;
+          stop = stop || 0;
+          var dur = mode === 'in' ? Math.max(520, Math.min(950, n * 25)) : Math.max(240, Math.min(420, (n - stop) * 20));
+          if (mode === 'in'){
+            var h = '';
+            for (var i = 0; i < n; i++) h += '<span class="gl-ch gl-hid">' + esc(text[i]) + '</span>';
+            txt.innerHTML = h;
+          } else if (txt.children.length !== n){
+            var h2 = '';
+            for (var j = 0; j < n; j++) h2 += '<span class="gl-ch">' + esc(text[j]) + '</span>';
+            txt.innerHTML = h2;
+          }
+          var cells = txt.children, state = [];
+          (function tick(now){
+            var k = Math.min(1, (now - t0) / dur);
+            if (now - last >= TICK || k >= 1){
+              last = now;
+              if (R() < .45) head = 2 + Math.floor(R() * 4);
+              var a, b;
+              if (mode === 'in'){ b = Math.floor(k * (n + H)); a = b - head; }
+              else { a = n - Math.floor(k * (n - stop + H)); b = a + head; }
+              for (var i = 0; i < n; i++){
+                var cls;
+                if (i < a){
+                  cls = (mode === 'in' && i >= a - 2 && R() < .12) ? 'gl-ch gl-nz ' + pick() : 'gl-ch';
+                } else if (i < b){
+                  if (state[i] && state[i].indexOf('gl-nz') > -1 && R() < .4) cls = state[i];
+                  else cls = R() < .14 ? 'gl-ch gl-hid' : 'gl-ch gl-nz ' + pick();
+                } else cls = 'gl-ch gl-hid';
+                if (state[i] !== cls){ cells[i].className = cls; state[i] = cls; }
+              }
+            }
+            if (k >= 1){ if (mode === 'in') txt.textContent = text; done(); return; }
+            requestAnimationFrame(tick);
+          })(t0);
+        });
+      }
+
+      function typeIn(text){
+        var p = glitch(text, 'in');
+        rootA.cancel();
+        rootA = anim(root, [
+          { opacity: .3, filter: 'blur(3px)', transform: 'translateY(3px)' },
+          { opacity: .75, filter: 'blur(0px)', transform: 'translateY(0px)', offset: .4 },
+          { opacity: 1, filter: 'blur(0px)', transform: 'translateY(0px)' }
+        ], { duration: 800, easing: 'cubic-bezier(.25,.6,.3,1)', fill: 'forwards' });
+        doc.documentElement.classList.remove('gl-js');
+        return p;
+      }
+
+      function eraseOut(text){
+        var n = text.length, stop = Math.floor(n * (.45 + R() * .1));
+        var rewind = glitch(text, 'out', stop);
+        rootA.cancel();
+        rootA = anim(root, [
+          { opacity: 1, filter: 'blur(0px)', transform: 'translateY(0px) scale(1)' },
+          { opacity: .9, filter: 'blur(.5px)', transform: 'translateY(0px) scale(1)', offset: .35 },
+          { opacity: 0, filter: 'blur(5px)', transform: 'translateY(4px) scale(.985)' }
+        ], { duration: 620, easing: 'cubic-bezier(.55,0,.8,.2)', fill: 'forwards' });
+        return Promise.all([rewind, rootA.finished]);
+      }
+
+      function next(){
+        var text = list[idx % list.length];
+        idx++;
+        if (reduce) txt.textContent = text;
+        var p = reduce ? Promise.resolve() : typeIn(text);
+        return p.then(function(){ return sleep(HOLD); }).then(ready).then(function(){
+          if (list.length < 2) return;
+          var out = reduce ? Promise.resolve() : eraseOut(text).then(function(){ return sleep(GAP); });
+          return out.then(next);
+        });
+      }
+
+      ready().then(next);
+    }
+
+    function init(){
+      var go = function(){ var n = doc.querySelectorAll('[data-gl-rtag]'); for (var i = 0; i < n.length; i++) setup(n[i]); };
+      var fonts = doc.fonts && doc.fonts.ready ? doc.fonts.ready : Promise.resolve();
+      Promise.race([fonts, sleep(1200)]).then(go);
+    }
+    if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init); else init();
+  })();
+
+  /* ---------- Card grid (version 3) ---------- */
+  (function () {
+    var IDLE_MS = 3000;          // flip to new cards after this long without hover / touch
+    var STAGGER = 170;           // ms between slots in one rotation
+    var FIRST_ACTIVE = 'brock';  // card whose tag opens first
+    var SWIPE_STEP = 46;         // px of horizontal drag per card step (touch)
+
+    /* Two layouts from version 3: [type, first card, tag side, x, y, size] in frame px */
+    var LAYOUTS = {
+      desktop: {
+        fw: 1506, fh: 1398, big: 440, min: 280, perTick: 3,
+        k: function (w) { return w / 1130; },
+        slots: [
+          ['person',  'gary',     'r',  466,  0,    320],
+          ['company', 'rdi',      'l',  846,  102,  280],
+          ['company', 'brock',    'r',  98,   282,  320],
+          ['person',  'brittany', 'l',  1186, 282,  320],
+          ['person',  'liam',     'bl', 516,  436,  440],
+          ['person',  'maria',    'r',  0,    662,  320],
+          ['company', 'SMX',      'l',  1042, 656,  360],
+          ['company', 'radnet',   'ru', 100,  1034, 280],
+          ['company', 'marten',   'lu', 462,  936,  400],
+          ['person',  'ted',      'lu', 932,  1078, 320]
+        ],
+        decor: [[79.2, 4.4, 7.3, 0], [0, 85.4, 7.3, -3]]   // left %, top %, width %, float delay s
+      },
+      mobile: {
+        fw: 750, fh: 860, big: 290, min: 190, perTick: 2,
+        k: function (w) { return Math.min(0.75, Math.max(0.6, w / 580)); },
+        slots: [
+          ['person',  'gary',     'r',  250, 0,   230],
+          ['company', 'rdi',      'l',  520, 60,  200],
+          ['company', 'brock',    'r',  20,  170, 210],
+          ['person',  'liam',     'bl', 250, 270, 290],
+          ['person',  'brittany', 'l',  560, 300, 190],
+          ['company', 'radnet',   'ru', 0,   560, 230],
+          ['person',  'ted',      'lu', 560, 540, 190],
+          ['company', 'marten',   'lu', 270, 600, 250]
+        ],
+        decor: [[10.7, 48.8, 11, 0], [80.5, 85, 11, -3]]
+      }
+    };
+
+    var hero = document.getElementById('glHero');
+    var area = document.getElementById('glGrid');
+    var stage = document.getElementById('glStage');
+    var pool = document.getElementById('pool');
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var mq = window.matchMedia('(max-width: 899px)');
+    var AXES = [[0, 1], [0, -1]];  // horizontal flip, turning right or left
+    function randomAxis() { return AXES[Math.floor(Math.random() * AXES.length)]; }
+
+    var L, slots = [], decors = [], slotDepth = [], buildId = 0;
+    var queue, companySlots, personSlots, companyPtr, personPtr, activePtr;
+    var hovering = false, rotating = false, lastInteraction = Date.now();
+
+    /* ---- Cards (bound once; they move between pool and slots) ---- */
+    var cards = {};
+    Array.prototype.forEach.call(pool.querySelectorAll('.card'), function (card) {
+      cards[card.getAttribute('data-id')] = card;
+      var video = card.querySelector('video.hover-media');
+      if (video) video.addEventListener('loadeddata', function () { video.classList.add('video-ready'); });
+      card.addEventListener('mouseenter', function () {
+        if (card.classList.contains('is-leaving') || card.parentNode === pool) return;
+        hovering = true;
+        clearActive();
+        placeTag(card);
+        playVideo(card);
+      });
+      card.addEventListener('mouseleave', function () {
+        hovering = false;
+        lastInteraction = Date.now();
+        pauseVideo(card);
+      });
+    });
+
+    function playVideo(card) {
+      var video = card.querySelector('video.hover-media');
+      var src = video && video.getAttribute('data-src');
+      if (!src) return;
+      if (!video.getAttribute('src')) video.setAttribute('src', src);
+      video.currentTime = 0;
+      video.play().catch(function () {});
+    }
+    function pauseVideo(card) {
+      var video = card.querySelector('video.hover-media');
+      if (video && video.getAttribute('src')) video.pause();
+    }
+
+    /* Keep an opened tag inside the grid area: measure it at full grow, nudge it in */
+    function placeTag(card) {
+      var tag = card.querySelector('.tag');
+      var slot = card.parentNode;
+      if (!tag || !slot || slot === pool) return;
+      tag.style.translate = '0 0';
+      slot.style.transition = 'none';
+      slot.style.setProperty('--hs', getComputedStyle(slot).getPropertyValue('--grow'));
+      var t = tag.getBoundingClientRect();
+      slot.style.removeProperty('--hs');
+      slot.getBoundingClientRect();
+      slot.style.transition = '';
+      var v = area.getBoundingClientRect();
+      var m = 16, dx = 0, dy = 0;
+      if (t.left < v.left + m) dx = v.left + m - t.left;
+      else if (t.right > v.right - m) dx = v.right - m - t.right;
+      if (t.top < v.top + m) dy = v.top + m - t.top;
+      else if (t.bottom > v.bottom - m) dy = v.bottom - m - t.bottom;
+      tag.style.translate = dx + 'px ' + dy + 'px';
+    }
+
+    /* ---- Active card (auto tag while idle / touch "hover") ---- */
+    var activeCard = null;
+    function setActive(card) {
+      clearActive();
+      if (!card || !card.parentNode || card.parentNode === pool) return;
+      activeCard = card;
+      placeTag(card);
+      card.classList.add('is-active');
+      card.parentNode.classList.add('has-active');
+      playVideo(card);
+    }
+    function clearActive() {
+      if (!activeCard) return;
+      activeCard.classList.remove('is-active');
+      if (activeCard.parentNode) activeCard.parentNode.classList.remove('has-active');
+      pauseVideo(activeCard);
+      activeCard = null;
+    }
+
+    function enter(slot, card, delay, axis) {
+      axis = axis || randomAxis();
+      card.classList.remove('is-leaving', 'is-active');
+      card.style.setProperty('--d', delay + 'ms');
+      card.style.setProperty('--fx', axis[0]);
+      card.style.setProperty('--fy', axis[1]);
+      card.classList.add('is-entering');
+      slot.appendChild(card);
+      setTimeout(function () { card.classList.remove('is-entering'); }, delay + 1200);
+    }
+    function leave(slot, card, delay, axis) {
+      // A clone flips out so the real card can move straight into another slot
+      var ghost = card.cloneNode(true);
+      ghost.classList.remove('is-entering', 'is-active');
+      ghost.classList.add('is-leaving');
+      ghost.style.setProperty('--d', delay + 'ms');
+      ghost.style.setProperty('--fx', axis[0]);
+      ghost.style.setProperty('--fy', axis[1]);
+      var v = ghost.querySelector('video');
+      if (v) { v.removeAttribute('src'); v.load(); }
+      slot.insertBefore(ghost, slot.firstChild);
+      setTimeout(function () { ghost.remove(); }, delay + 800);
+      pauseVideo(card);
+      pool.appendChild(card);  // the real card waits in the pool until shown again
+    }
+    function currentCard(slot) { return slot.querySelector('.card:not(.is-leaving)'); }
+
+    /* ---- Build the grid for the current layout (runs again when crossing 900px) ---- */
+    function build() {
+      var id = ++buildId;
+      L = mq.matches ? LAYOUTS.mobile : LAYOUTS.desktop;
+      clearActive();
+      Array.prototype.forEach.call(stage.querySelectorAll('.card'), function (c) {
+        if (c.classList.contains('is-leaving')) { c.remove(); return; }
+        c.classList.remove('is-entering', 'is-active');
+        pauseVideo(c);
+        pool.appendChild(c);
+      });
+      stage.innerHTML = '';
+      stage.style.transform = '';
+      stage.style.setProperty('--fw', L.fw);
+      stage.style.setProperty('--fh', L.fh);
+      stage.style.setProperty('--big', L.big);
+      stage.style.setProperty('--min', L.min);
+      stage.style.aspectRatio = L.fw + ' / ' + L.fh;
+
+      decors = L.decor.map(function (d) {
+        var el = document.createElement('div');
+        el.className = 'decor';
+        el.style.cssText = 'left:' + d[0] + '%;top:' + d[1] + '%;width:' + d[2] + '%;animation-delay:' + d[3] + 's;';
+        el.innerHTML = '<i></i><i></i><i></i>';
+        stage.appendChild(el);
+        return el;
+      });
+      slots = L.slots.map(function (s) {
+        var el = document.createElement('div');
+        el.className = 'slot';
+        el.setAttribute('data-type', s[0]);
+        el.setAttribute('data-card', s[1]);
+        el.setAttribute('data-tag', s[2]);
+        el.style.cssText = '--x:' + s[3] + ';--y:' + s[4] + ';--s:' + s[5] + ';';
+        // Slots on the stage edge grow inward so a grown card never gets cropped
+        el.style.setProperty('--ox', s[3] < 30 ? 0 : (s[3] + s[5] > L.fw - 30 ? 1 : 0.5));
+        el.style.setProperty('--oy', s[4] < 30 ? 0 : (s[4] + s[5] > L.fh - 30 ? 1 : 0.5));
+        stage.appendChild(el);
+        return el;
+      });
+      slotDepth = L.slots.map(function (s) { return 0.35 + 0.65 * (s[5] - L.min) / (L.big - L.min); });
+
+      queue = { person: [], company: [] };
+      var used = {};
+      slots.forEach(function (slot, i) {
+        var card = cards[slot.getAttribute('data-card')];
+        used[card.getAttribute('data-id')] = true;
+        enter(slot, card, i * 90);
+      });
+      Object.keys(cards).forEach(function (cid) {
+        if (!used[cid]) queue[cards[cid].getAttribute('data-type')].push(cards[cid]);
+      });
+      companySlots = slots.filter(function (s) { return s.getAttribute('data-type') === 'company'; });
+      personSlots = slots.filter(function (s) { return s.getAttribute('data-type') === 'person'; });
+      companyPtr = personPtr = activePtr = 0;
+      rotating = false;
+      lastInteraction = Date.now();
+      updateScale();
+      setTimeout(function () { if (id === buildId && !hovering) setActive(cards[FIRST_ACTIVE]); }, slots.length * 90 + 800);
+    }
+
+    function updateScale() { if (L) stage.style.setProperty('--k', L.k(stage.clientWidth)); }
+    if (window.ResizeObserver) new ResizeObserver(updateScale).observe(stage);
+    else window.addEventListener('resize', updateScale);
+
+    /* ---- Rotation ---- */
+    function rotate() {
+      if (slots.some(function (s) { return !currentCard(s); })) return;  // a swap is still settling
+      var id = buildId;
+      queue.company = queue.company.filter(Boolean);
+      queue.person = queue.person.filter(Boolean);
+      clearActive();
+      rotating = true;
+      var startedAt = lastInteraction;
+      var plan = []; // [slot, newCard, axis, delay]
+
+      for (var i = 0; i < L.perTick && queue.company.length; i++) {
+        var slot = companySlots[companyPtr++ % companySlots.length];
+        plan.push([slot, queue.company.shift()]);
+        queue.company.push(currentCard(slot));
+      }
+      if (personSlots.length) {
+        var a = personSlots[personPtr % personSlots.length];
+        if (queue.person.length) {
+          plan.push([a, queue.person.shift()]);
+          queue.person.push(currentCard(a));
+        } else if (personSlots.length > 1) {
+          var b = personSlots[(personPtr + 2) % personSlots.length];  // everyone is on screen: two trade places
+          plan.push([a, currentCard(b)], [b, currentCard(a)]);
+        }
+        personPtr++;
+      }
+
+      plan.sort(function () { return Math.random() - 0.5; });
+      plan.forEach(function (p, i) { p.push(randomAxis(), i * STAGGER + Math.round(Math.random() * 120)); });
+      plan.forEach(function (p) { leave(p[0], currentCard(p[0]), p[3], p[2]); });
+      plan.forEach(function (p) { enter(p[0], p[1], p[3] + 400, p[2]); });
+
+      setTimeout(function () {
+        if (id !== buildId || hovering || lastInteraction !== startedAt) return;  // user stepped in during the swap
+        var changed = plan.map(function (p) { return p[1]; });
+        setActive(changed[activePtr++ % changed.length]);
+      }, plan.length * STAGGER + 1300);
+      setTimeout(function () { if (id === buildId) rotating = false; }, plan.length * STAGGER + 1000);
+    }
+
+    /* ---- Touch: tap = flip to new cards; horizontal swipe = step the active card ---- */
+    var gesture = null;
+    function orderedCards() {
+      return slots.slice().sort(function (a, b) {
+        var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+        return (ra.left + ra.width / 2) - (rb.left + rb.width / 2) || ra.top - rb.top;
+      }).map(currentCard).filter(Boolean);
+    }
+    function stepActive(dir) {
+      var list = orderedCards();
+      if (!list.length) return;
+      var i = list.indexOf(activeCard);
+      i = i < 0 ? (dir > 0 ? 0 : list.length - 1) : (i + dir + list.length) % list.length;
+      setActive(list[i]);
+      lastInteraction = Date.now();
+    }
+    area.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse') return;  // mouse uses hover
+      gesture = { id: e.pointerId, x: e.clientX, y: e.clientY, stepX: e.clientX, horizontal: null };
+    });
+    area.addEventListener('pointermove', function (e) {
+      if (!gesture || e.pointerId !== gesture.id) return;
+      var dx = e.clientX - gesture.x, dy = e.clientY - gesture.y;
+      if (gesture.horizontal === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) gesture.horizontal = Math.abs(dx) > Math.abs(dy);
+      if (!gesture.horizontal) return;
+      var step = e.clientX - gesture.stepX;
+      while (Math.abs(step) >= SWIPE_STEP) {
+        stepActive(step < 0 ? 1 : -1);
+        gesture.stepX += step < 0 ? -SWIPE_STEP : SWIPE_STEP;
+        step = e.clientX - gesture.stepX;
+      }
+    });
+    function endGesture(e) {
+      if (!gesture || e.pointerId !== gesture.id) return;
+      var g = gesture;
+      gesture = null;
+      lastInteraction = Date.now();
+      if (e.type === 'pointerup' && g.horizontal === null && !rotating) rotate();
+    }
+    area.addEventListener('pointerup', endGesture);
+    area.addEventListener('pointercancel', endGesture);
+
+    /* ---- Idle timer ---- */
+    setInterval(function () {
+      if (hovering || document.hidden || !L) return;
+      if (Date.now() - lastInteraction >= IDLE_MS) {
+        lastInteraction = Date.now();
+        rotate();
+      }
+    }, 250);
+    document.addEventListener('visibilitychange', function () { lastInteraction = Date.now(); });
+
+    /* ---- Depth parallax (desktop, mouse): grid tilts toward the cursor and each
+       card drifts by its depth — big cards move more, small ones and decor less ---- */
+    var px = 0, py = 0, tx = 0, ty = 0, parallaxOn = false;
+    hero.addEventListener('mousemove', function (e) {
+      if (mq.matches) return;
+      var r = hero.getBoundingClientRect();
+      tx = (e.clientX - r.left) / r.width * 2 - 1;
+      ty = (e.clientY - r.top) / r.height * 2 - 1;
+      startParallax();
+    });
+    hero.addEventListener('mouseleave', function () { tx = 0; ty = 0; startParallax(); });
+    function startParallax() {
+      if (reduce || parallaxOn) return;
+      parallaxOn = true;
+      requestAnimationFrame(parallax);
+    }
+    function parallax() {
+      px += (tx - px) * 0.06;
+      py += (ty - py) * 0.06;
+      stage.style.transform = 'perspective(1800px) rotateX(' + (-py * 2.2).toFixed(3) + 'deg) rotateY(' + (px * 3).toFixed(3) + 'deg)';
+      slots.forEach(function (slot, i) {
+        var d = slotDepth[i];
+        slot.style.translate = (-px * 26 * d).toFixed(2) + 'px ' + (-py * 20 * d).toFixed(2) + 'px';
+      });
+      decors.forEach(function (el) {
+        el.style.transform = 'translate3d(' + (-px * 8).toFixed(2) + 'px, ' + (-py * 6).toFixed(2) + 'px, 0)';
+      });
+      if (Math.abs(tx - px) > 0.001 || Math.abs(ty - py) > 0.001) requestAnimationFrame(parallax);
+      else parallaxOn = false;
+    }
+
+    build();
+    if (mq.addEventListener) mq.addEventListener('change', build); else mq.addListener(build);
+  })();
+  </script>
+</section>
+
+</body>
+</html>
